@@ -1,0 +1,6 @@
+# Architecture factor (owner: Model Architect): depth of Model A = 5 conv blocks instead of 4.
+# 128 px input / 2^5 pools = 4x4 feature maps before global average pooling.
+inherit: model_a_cnn.yaml
+run: {notes: "architecture: 5 conv blocks"}
+model:
+  filters: [32, 64, 128, 256, 512]

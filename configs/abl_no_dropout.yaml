@@ -1,0 +1,6 @@
+# Ablation (owner: Model Architect): Model A WITHOUT Dropout (rate 0 = the layers do nothing).
+# Question: does Dropout reduce overfitting? Look at the train/val gap in the curves.
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: no dropout"}
+model:
+  dropout: 0.0

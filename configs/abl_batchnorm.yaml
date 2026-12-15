@@ -1,0 +1,5 @@
+# Ablation (owner: Model Architect): Model A WITH Batch Normalization after every conv layer.
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: batch norm"}
+model:
+  batch_norm: true

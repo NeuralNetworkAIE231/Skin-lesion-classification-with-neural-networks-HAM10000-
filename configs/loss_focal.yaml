@@ -1,0 +1,6 @@
+# Custom loss ablation (owner: Model Architect): focal loss instead of cross-entropy (class weights kept).
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: focal loss gamma 2"}
+train:
+  loss: focal
+  focal_gamma: 2.0
