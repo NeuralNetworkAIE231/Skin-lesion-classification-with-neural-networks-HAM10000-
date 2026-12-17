@@ -60,7 +60,9 @@ def split(df, cfg):
       2. Split the lesions with train_test_split(stratify=diagnosis), twice: first test, then val.
       3. Each image goes to the split of its lesion.
     """
-    seed = cfg["run"]["seed"]
+    # split_seed, NOT run.seed: the 3-seed final run changes run.seed, and the val/test
+    # images must stay exactly the same for all three runs (and for every experiment).
+    seed = cfg["data"].get("split_seed", 42)
     val_frac, test_frac = cfg["data"]["split"]["val"], cfg["data"]["split"]["test"]
     group = cfg["data"]["group_col"]
 
@@ -106,6 +108,31 @@ def class_weights(train_df, n_classes):
     return {i: float(v) for i, v in enumerate(w)}
 
 
+def oversample(train_df, target, seed):
+    """Imbalance technique 2: repeat images of the rare classes until each class has at
+    least `target` images. Classes that already have more (nv) are left as they are.
+
+    Only the TRAINING set is oversampled. The copies are not identical in practice because
+    random augmentation changes every copy differently in every epoch.
+    Use it INSTEAD of class weights (config: class_weights: false), not together, or the rare
+    classes would be boosted twice.
+    """
+    parts = []
+    for _, rows in train_df.groupby("label"):
+        if len(rows) < target:
+            extra = rows.sample(target - len(rows), replace=True, random_state=seed)
+            rows = pd.concat([rows, extra])
+        parts.append(rows)
+    out = pd.concat(parts).reset_index(drop=True)
+    print(f"oversample(): {len(train_df)} -> {len(out)} training images")
+    return out
+
+
+def class_counts(df, classes):
+    """Number of images per class (used to show the effect of oversampling)."""
+    return df["dx"].value_counts().reindex(classes).fillna(0).astype(int)
+
+
 # ---------------------------------------------------------------- image pipeline (Keras models)
 
 def load_image(path, size):
@@ -131,6 +158,7 @@ def make_dataset(df, cfg, training):
     """tf.data pipeline of (image, label) batches.
 
     Order of steps (and why):
+      0. (training only, if configured) oversample the rare classes;
       1. read + resize every JPEG once, keep it as uint8, and cache it in RAM
          (decoding 600x450 JPEGs every epoch would make the GPU wait for the CPU);
       2. shuffle (training only), batch;
@@ -138,6 +166,8 @@ def make_dataset(df, cfg, training):
       4. model-specific preprocessing (preprocess_for_model).
     """
     size, batch = cfg["data"]["image_size"], cfg["train"]["batch_size"]
+    if training and cfg["data"].get("oversample_to", 0):
+        df = oversample(df, cfg["data"]["oversample_to"], cfg["run"]["seed"])
     ds = tf.data.Dataset.from_tensor_slices((df["path"].to_numpy(), df["label"].to_numpy()))
 
     def read_uint8(path, label):
@@ -151,7 +181,7 @@ def make_dataset(df, cfg, training):
     ds = ds.batch(batch)
     ds = ds.map(lambda x, y: (tf.cast(x, tf.float32) / 255.0, y),
                 num_parallel_calls=tf.data.AUTOTUNE)
-    if training:
+    if training and any(cfg["data"]["augment"].values()):   # all off = "without augmentation" ablation
         augment = build_augmentation(cfg)
         ds = ds.map(lambda x, y: (augment(x, training=True), y),
                     num_parallel_calls=tf.data.AUTOTUNE)

@@ -2,6 +2,7 @@
 
 Owners: Baseline & Analysis Engineer (baselines, Model A), Model Architect (Models B and C).
 """
+import tensorflow as tf
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -112,8 +113,7 @@ def fine_tune(model, cfg, train_ds, val_ds, class_weight, callbacks):
         layer.trainable = layer.name.startswith("block5")
     t = cfg["train"]
     small = dict(cfg, train={**t, "learning_rate": t["fine_tune_learning_rate"]})
-    model.compile(optimizer=build_optimizer(small), loss="sparse_categorical_crossentropy",
-                  metrics=["accuracy"])
+    model.compile(optimizer=build_optimizer(small), loss=build_loss(cfg), metrics=["accuracy"])
     return model.fit(train_ds, validation_data=val_ds, epochs=t["fine_tune_epochs"],
                      class_weight=class_weight, callbacks=callbacks, verbose=2).history
 
@@ -165,3 +165,34 @@ def build_optimizer(cfg):
     if t["optimizer"] == "adam":
         return keras.optimizers.Adam(learning_rate=t["learning_rate"])
     raise ValueError(f"unknown optimizer: {t['optimizer']}")
+
+
+# ---------------------------------------------------------------- loss functions
+
+def sparse_focal_loss(gamma=2.0):
+    """Focal loss (Lin et al., 2017), a custom loss for the "custom loss" ablation (spec 3.4).
+
+    Cross-entropy for one image is  -log(p_t), where p_t = predicted probability of the TRUE class.
+    Focal loss multiplies it by (1 - p_t) ** gamma:
+      - easy image, p_t = 0.9  -> factor (0.1) ** 2 = 0.01, its loss almost disappears;
+      - hard image, p_t = 0.2  -> factor (0.8) ** 2 = 0.64, its loss stays.
+    So training focuses on the hard images (often the rare classes and mel/nv look-alikes).
+    gamma = 0 gives back ordinary cross-entropy.
+    """
+    def loss(y_true, y_pred):
+        y_true = tf.cast(tf.reshape(y_true, [-1]), tf.int32)             # labels 0..6, shape (batch,)
+        p_t = tf.gather(y_pred, y_true, axis=1, batch_dims=1)            # prob. of the true class
+        p_t = tf.clip_by_value(p_t, 1e-7, 1.0)                           # avoid log(0)
+        return -tf.pow(1.0 - p_t, gamma) * tf.math.log(p_t)              # one loss per image
+    return loss
+
+
+def build_loss(cfg):
+    """Loss named in cfg['train']['loss']: cross_entropy (default) or focal."""
+    t = cfg["train"]
+    name = t.get("loss", "cross_entropy")
+    if name == "cross_entropy":
+        return "sparse_categorical_crossentropy"
+    if name == "focal":
+        return sparse_focal_loss(t.get("focal_gamma", 2.0))
+    raise ValueError(f"unknown loss: {name}")

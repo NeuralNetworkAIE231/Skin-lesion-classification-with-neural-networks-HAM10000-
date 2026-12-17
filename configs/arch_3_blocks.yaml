@@ -1,0 +1,5 @@
+# Architecture factor (owner: Model Architect): depth of Model A = 3 conv blocks instead of 4.
+inherit: model_a_cnn.yaml
+run: {notes: "architecture: 3 conv blocks"}
+model:
+  filters: [32, 64, 128]

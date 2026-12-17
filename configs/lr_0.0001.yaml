@@ -1,0 +1,7 @@
+# Learning-rate study (owner: Experimentation Engineer): Model A with Adam, lr = 0.0001.
+# The 3 values: 0.0001 (lr_0.0001.yaml), 0.001 (model_a_cnn.yaml = reference), 0.01 (lr_0.01.yaml).
+# A factor of 10 between values, because the learning rate acts on a log scale.
+inherit: model_a_cnn.yaml
+run: {notes: "lr study: 0.0001"}
+train:
+  learning_rate: 0.0001

@@ -8,3 +8,7 @@ pillow==10.4.0
 pyyaml==6.0.2
 joblib==1.4.2
 kagglehub==0.3.4
+gradio==5.50.0
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20
