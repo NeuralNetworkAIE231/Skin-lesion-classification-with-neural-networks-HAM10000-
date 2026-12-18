@@ -71,3 +71,68 @@ def plot_curves(run_ids, labels=None):
         ax.set_xlabel("epoch"); ax.set_ylabel(metric); ax.legend(fontsize=8)
     plt.tight_layout()
     return fig
+
+
+# ---------------------------------------------------------------- milestone 4: studies and seeds
+
+def study_table(runs, configs, labels=None):
+    """Compare runs that differ in ONE factor (a tuning study or an ablation).
+
+    `configs` is a list of config paths, e.g. ["configs/lr_0.0001.yaml", "configs/model_a_cnn.yaml",
+    "configs/lr_0.01.yaml"]. If a config was run more than once (several seeds or repeats), the
+    validation metrics are averaged and `n_runs` says how many runs went into the mean.
+    """
+    labels = labels or configs
+    rows = []
+    for config, label in zip(configs, labels):
+        r = runs[runs["config"] == config]
+        rows.append({"setting": label, "config": config, "n_runs": len(r),
+                     "epochs_run": r["epochs_run"].mean(), "train_time_s": r["train_time_s"].mean(),
+                     "val_balanced_accuracy": r["val_balanced_accuracy"].mean(),
+                     "val_macro_f1": r["val_macro_f1"].mean(),
+                     "val_recall_mel": r["val_recall_mel"].mean()})
+    return pd.DataFrame(rows).round(4)
+
+
+def plot_study(table, title):
+    """Bar chart of validation balanced accuracy (and melanoma recall) for one study table."""
+    import matplotlib.pyplot as plt
+    ax = table.set_index("setting")[["val_balanced_accuracy", "val_recall_mel"]].plot.bar(
+        figsize=(7, 3.5), rot=0)
+    ax.set_ylim(0, 1); ax.set_ylabel("validation score"); ax.set_title(title)
+    plt.tight_layout()
+    return ax.figure
+
+
+def seed_summary(runs, config):
+    """Mean ± standard deviation over the seeds of one config (spec 3.5: final run, >= 3 seeds).
+
+    A single run can be lucky; the std shows how much the score moves just because of the
+    random initialisation and shuffling. Returns a one-row-per-metric table with a 'mean ± std' text.
+    """
+    r = runs[runs["config"] == config]
+    metrics = ["val_balanced_accuracy", "val_macro_f1", "val_accuracy", "val_recall_mel"]
+    table = pd.DataFrame({"mean": r[metrics].mean(), "std": r[metrics].std(ddof=1)})
+    table["mean ± std"] = [f"{m:.3f} ± {s:.3f}" for m, s in zip(table["mean"], table["std"])]
+    table["seeds"] = ", ".join(str(s) for s in r["seed"])
+    return table
+
+
+def val_per_class_recall(run_ids, labels, y_val, classes):
+    """Recall of every class on validation for some runs, read from the saved
+    <run_id>_val_proba.npy files. Used to show the effect of the imbalance techniques
+    (spec 3.2: "show the effect on per-class recall")."""
+    import numpy as np
+    from sklearn.metrics import recall_score
+    rows = {}
+    for run_id, label in zip(run_ids, labels):
+        y_pred = np.load(CURVES_DIR / f"{run_id}_val_proba.npy").argmax(axis=1)
+        rows[label] = recall_score(y_val, y_pred, labels=range(len(classes)), average=None,
+                                   zero_division=0)
+    return pd.DataFrame(rows, index=classes).T.round(3)
+
+
+def latest_run(runs, config):
+    """run_id of the most recent run of a config (for curves and saved predictions)."""
+    r = runs[runs["config"] == config]
+    return r["run_id"].iloc[-1] if len(r) else None
