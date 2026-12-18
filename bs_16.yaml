@@ -1,0 +1,7 @@
+# Batch-size study (owner: Experimentation Engineer): Model A with batch size 16.
+# The 3 values: 16 (bs_16.yaml), 32 (model_a_cnn.yaml = reference), 64 (bs_64.yaml). Learning rate stays 0.001
+# (one factor at a time), so mention in the report that bigger batches = fewer updates per epoch.
+inherit: model_a_cnn.yaml
+run: {notes: "batch size study: 16"}
+train:
+  batch_size: 16
