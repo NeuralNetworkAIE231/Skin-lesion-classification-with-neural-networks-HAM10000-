@@ -1,0 +1,11 @@
+# FINAL model configuration (owner: Tech Lead). Chosen on VALIDATION data only (spec 3.5).
+#
+# How to fill it: run notebooks/07_final_model.ipynb section 1. It ranks every config by mean
+# validation balanced accuracy. Put the winner after `inherit:` and, if a tuning study or
+# ablation helped (e.g. a better learning rate or batch norm), copy that one change below.
+# Then train it with 3 seeds (section 2 of the same notebook).
+#
+# GUESS until the table is in: Model C (fine-tuned VGG16) usually wins on HAM10000.
+inherit: model_c_vgg16_finetune.yaml
+run:
+  notes: "final model"

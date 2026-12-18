@@ -4,6 +4,7 @@ Usage (from the project root):
     python -m src.train --config configs/baseline_logreg.yaml --author <github-login>
     python -m src.train --config configs/model_a_cnn.yaml --author <github-login>
     python -m src.train --config configs/model_a_cnn.yaml --author <github-login> --seed 7
+    python -m src.train --config configs/final.yaml --author <github-login> --seed 42 --save-as final_seed42
 """
 import argparse
 import json
@@ -13,6 +14,7 @@ from datetime import datetime, timezone
 
 import numpy as np
 from sklearn.metrics import recall_score
+import yaml
 from tensorflow import keras
 
 from src import data as D
@@ -54,8 +56,7 @@ def run_keras(cfg, splits):
     weights = D.class_weights(splits["train"], n_classes) if cfg["data"]["class_weights"] else None
 
     model = M.build_model(cfg, n_classes)
-    model.compile(optimizer=M.build_optimizer(cfg), loss="sparse_categorical_crossentropy",
-                  metrics=["accuracy"])
+    model.compile(optimizer=M.build_optimizer(cfg), loss=M.build_loss(cfg), metrics=["accuracy"])
     hist = model.fit(train_ds, validation_data=val_ds, epochs=cfg["train"]["epochs"],
                      class_weight=weights, callbacks=keras_callbacks(cfg), verbose=2).history
 
@@ -69,7 +70,27 @@ def run_keras(cfg, splits):
     return model, hist, val_proba
 
 
-def run(cfg, config_path, save=False):
+def save_model(model, cfg, name):
+    """Save the trained model as models/<name>.weights.h5 + models/<name>.yaml (spec 3.7).
+
+    The YAML is the full config of the run: image size, class order and model type. It is the
+    "preprocessing object" predict.py needs to treat a new image exactly like a training image.
+    We save only the weights, not the optimizer state (Adam keeps 2 extra numbers per weight,
+    which would double the file). To do that we copy the weights into a fresh, never-compiled
+    model with the same architecture and save that copy. predict.py rebuilds the same
+    architecture from the YAML and loads the weights into it.
+    """
+    folder = ROOT / "models"
+    folder.mkdir(exist_ok=True)
+    clean_cfg = {**cfg, "model": {**cfg["model"], "pretrained_weights": None}}  # no ImageNet download
+    clean = M.build_model(clean_cfg, len(cfg["data"]["classes"]))
+    clean.set_weights(model.get_weights())
+    clean.save_weights(folder / f"{name}.weights.h5")
+    (folder / f"{name}.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
+    print("saved", folder / f"{name}.weights.h5")
+
+
+def run(cfg, config_path, save_as=None):
     """Run one configuration (baseline or Keras model), log it, optionally save the model."""
     set_seed(cfg["run"]["seed"])
     splits = D.prepare(cfg)
@@ -89,9 +110,9 @@ def run(cfg, config_path, save=False):
         save_curves(run_id, hist, config=str(config_path), model=cfg["model"]["name"],
                     best_epoch=best)
         np.save(CURVES_DIR / f"{run_id}_val_proba.npy", val_proba)   # for the evaluation notebook
-        if save:
-            (ROOT / "models").mkdir(exist_ok=True)
-            model.save(ROOT / "models" / f"{run_id}.keras")
+        if save_as:
+            save_model(model, cfg, save_as)
+            cfg["run"]["notes"] = f"{cfg['run'].get('notes', '')} | saved as {save_as}".strip(" |")
     log_run({
         "run_id": run_id, "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "author": cfg["run"]["author"], "config": str(config_path), "model": cfg["model"]["name"],
@@ -114,7 +135,7 @@ def main():
     p.add_argument("--author", help="your GitHub login, written in the experiment log")
     p.add_argument("--seed", type=int, help="override run.seed (for the 3-seed final run)")
     p.add_argument("--epochs", type=int, help="override train.epochs (e.g. a quick test run)")
-    p.add_argument("--save", action="store_true", help="save the trained model to models/")
+    p.add_argument("--save-as", help="save the trained model as models/<name>.weights.h5 + .yaml")
     args = p.parse_args()
     cfg = load_config(args.config)
     if args.author:
@@ -123,7 +144,7 @@ def main():
         cfg["run"]["seed"] = args.seed
     if args.epochs:
         cfg["train"]["epochs"] = args.epochs
-    run(cfg, args.config, save=args.save)
+    run(cfg, args.config, save_as=args.save_as)
 
 
 if __name__ == "__main__":
