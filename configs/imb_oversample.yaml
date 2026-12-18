@@ -1,0 +1,8 @@
+# Imbalance study (owner: Data Engineer): oversampling INSTEAD of class weights.
+# Every class gets at least 1000 training images (nv already has more and stays as it is).
+# Compare per-class recall: class weights (model_a_cnn.yaml) vs oversampling (this) vs none.
+inherit: model_a_cnn.yaml
+run: {notes: "imbalance: oversampling to 1000 per class, no class weights"}
+data:
+  class_weights: false
+  oversample_to: 1000     # GUESS: about the size of the 2nd biggest class (mel/bkl)

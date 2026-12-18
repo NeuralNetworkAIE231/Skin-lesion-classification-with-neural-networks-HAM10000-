@@ -1,0 +1,6 @@
+# Ablation (owner: Data Engineer): Model A WITHOUT augmentation.
+# Question: does augmentation help? Compare with model_a_cnn.yaml (augmentation on). Nothing else changes.
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: no augmentation"}
+data:
+  augment: {flip: false, rotation: 0, zoom: 0, contrast: 0}
