@@ -33,6 +33,17 @@ python data/download.py          # about 3 GB into data/raw/ham10000/
 ```
 On Colab, just open `notebooks/01_eda.ipynb` with a GPU runtime and run all cells.
 
+## Reproduce the final test numbers (one command)
+```bash
+git clone https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-.git
+cd Skin-lesion-classification-with-neural-networks-HAM10000-
+bash reproduce.sh
+```
+It installs the pinned packages, downloads HAM10000, downloads the three final models
+(seeds 42, 7, 123) from the [v1.0 release](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/releases/tag/v1.0),
+and evaluates them and both baselines once on the test set. Results go to
+`experiments/test_results.json` and `report/figures/`. No training is needed.
+
 ## Train
 ```bash
 python -m src.train --config configs/baseline_majority.yaml --author <github-login>
