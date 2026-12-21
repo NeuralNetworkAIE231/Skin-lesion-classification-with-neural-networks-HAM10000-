@@ -1,13 +1,15 @@
-# GUESS: match the versions free Colab ships when you start (run `pip freeze` there and update).
-tensorflow==2.17.1
-numpy==1.26.4
-pandas==2.2.2
-scikit-learn==1.5.2
-matplotlib==3.9.2
-pillow==10.4.0
+# Pinned versions, tested on Python 3.13 (the Python version of Google Colab in December 2026).
+# The final models were trained on Colab with Python 3.13; these pins load them and pass the tests.
+tensorflow==2.20.0
+keras==3.16.0
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.6.1
+matplotlib==3.10.3
+pillow==11.3.0
 pyyaml==6.0.2
-joblib==1.4.2
-kagglehub==0.3.4
+joblib==1.5.1
+kagglehub==0.3.12
 gradio==5.50.0
 fastapi==0.115.12
 uvicorn==0.34.3
