@@ -1,0 +1,8 @@
+.git
+data/raw/
+**/__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.zip
+experiments/error_analysis_test.csv
+report/figures/test_worst_errors.png
