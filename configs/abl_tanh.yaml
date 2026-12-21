@@ -1,0 +1,8 @@
+# Ablation (owner: Model Architect): ReLU vs tanh in the hidden layers of Model A.
+# Glorot init is the usual partner of tanh (He init is designed for ReLU), so it changes too:
+# say so in the report. For a pure one-factor test of init, see abl_glorot.yaml.
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: tanh activation"}
+model:
+  activation: tanh
+  initializer: glorot_uniform

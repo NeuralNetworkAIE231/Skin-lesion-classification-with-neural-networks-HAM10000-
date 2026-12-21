@@ -1,0 +1,5 @@
+# Ablation (owner: Model Architect): He vs Glorot weight initialization (ReLU kept).
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: glorot init"}
+model:
+  initializer: glorot_uniform
