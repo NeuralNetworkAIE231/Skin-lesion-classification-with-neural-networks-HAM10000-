@@ -1,0 +1,6 @@
+# Ablation (owner: Data Engineer): Model A WITHOUT class weights (no imbalance handling).
+# Question: what do class weights do to the recall of the rare classes (df, vasc, akiec, mel)?
+inherit: model_a_cnn.yaml
+run: {notes: "ablation: no class weights"}
+data:
+  class_weights: false
