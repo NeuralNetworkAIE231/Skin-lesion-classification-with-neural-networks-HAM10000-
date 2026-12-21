@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skin Lesion Classification on HAM10000 with Convolutional Neural Networks</title>
+<!-- Source of report.pdf. Build: python report/build_pdf.py (Chromium print, IEEE-style two-column layout). -->
+<style>
+  @page { size: Letter; }
+  html { font-family: "Times New Roman", "Liberation Serif", "Nimbus Roman", Times, serif; font-size: 10pt; line-height: 1.22; color: #000; }
+  body { margin: 0; }
+  header { text-align: center; margin-bottom: 10pt; }
+  header h1 { font-size: 21pt; font-weight: normal; margin: 0 0 8pt; line-height: 1.15; }
+  .authors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4pt; font-size: 9pt; margin-bottom: 4pt; }
+  .authors div span { display: block; font-style: italic; }
+  .affil { font-size: 9pt; font-style: italic; }
+  .cols { column-count: 2; column-gap: 0.25in; text-align: justify; hyphens: auto; }
+  .abstract { font-weight: bold; font-size: 9pt; }
+  .abstract i { font-weight: bold; }
+  .keywords { font-size: 9pt; font-weight: bold; font-style: italic; margin-bottom: 6pt; }
+  h2 { font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 9pt 0 4pt; break-after: avoid; }
+  h3 { font-size: 10pt; font-weight: normal; font-style: italic; margin: 6pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 4pt; text-indent: 1em; }
+  p.noindent { text-indent: 0; }
+  figure { margin: 6pt 0; break-inside: avoid; text-align: center; }
+  figure img { width: 100%; }
+  figure.span { column-span: all; }
+  figure.span img { width: 82%; }
+  figcaption { font-size: 8pt; text-align: justify; margin-top: 2pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 3pt 0 6pt; break-inside: avoid; }
+  th, td { border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 1.5pt 2pt; text-align: center; }
+  td.l, th.l { text-align: left; }
+  .tcap { font-size: 8pt; text-align: center; font-variant: small-caps; margin-top: 6pt; break-after: avoid; }
+  .tblock { break-inside: avoid; }
+  ul, ol { margin: 0 0 4pt 0; padding-left: 14pt; }
+  li { margin-bottom: 1pt; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; }
+  .refs { font-size: 8pt; }
+  .refs li { margin-bottom: 2pt; }
+  /* architecture drawing */
+  .arch { display: flex; flex-direction: column; gap: 2pt; font-size: 7pt; }
+  .row { display: flex; align-items: center; gap: 2pt; flex-wrap: nowrap; }
+  .box { border: 0.7pt solid #000; padding: 1.5pt 2pt; border-radius: 2pt; text-align: center; line-height: 1.1; background: #f3f3f3; }
+  .box.c { background: #dfe9f5; } .box.p { background: #fff; } .box.d { background: #f5e6d8; } .box.v { background: #e3efe0; }
+  .box b { display: block; font-size: 6.6pt; }
+  .arr { font-size: 8pt; }
+  .label { font-weight: bold; font-size: 7.4pt; text-align: left; margin-top: 3pt; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skin Lesion Classification on HAM10000 with Convolutional Neural Networks: From a Custom CNN to a Fine-Tuned VGG16</h1>
+  <div class="authors">
+    <div>Habiba Osama Mohamed Mohamed<span>Tech Lead, EDA &amp; baselines</span></div>
+    <div>Ganna Mohamed<span>Data Engineer</span></div>
+    <div>Mariam Ahmed Mansour Abdullah<span>Model Architect</span></div>
+    <div>Mohamed Tamer Ahmed<span>Experimentation Engineer</span></div>
+    <div>Ahmed Ibrahim Mohamed<span>Evaluation &amp; Deployment</span></div>
+  </div>
+  <div class="affil">Faculty of Computer Science &amp; Engineering, Alamein International University, Egypt — Neural Networks course project, December 2026<br>
+  Code: github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-</div>
+</header>
+
+<div class="cols">
+<p class="noindent abstract"><i>Abstract</i>—We classify dermatoscopic images of skin lesions into the seven diagnostic classes of HAM10000 (10,015 images, 7,470 lesions, imbalance ratio 58:1). Because missing a melanoma is the costliest error, we use balanced accuracy as the primary metric and report melanoma recall next to it. After a lesion-level stratified split, we compare a majority-class baseline, a logistic-regression baseline and three Keras models: a custom four-block CNN (Model A), a frozen ImageNet VGG16 with a new classifier (Model B) and the same network with its last block fine-tuned (Model C). Every run is logged, one factor is changed at a time in seven tuning runs and ten ablations, and the final model is chosen on validation data only. The fine-tuned VGG16 reaches a validation balanced accuracy of 0.647&nbsp;±&nbsp;0.001 over three seeds and, evaluated once on the test set, 0.609&nbsp;±&nbsp;0.010 (melanoma recall 0.639&nbsp;±&nbsp;0.021, macro-F1 0.529, ROC-AUC 0.917), against 0.428 for logistic regression. The most common error is a mole predicted as melanoma. A dynamic-range-quantized TFLite version is 4.0× smaller and 6.4× faster on a CPU with almost no loss, while performance drops to 0.366 on the ISIC 2019 test set, which shows the limits of a single-source training set.</p>
+<p class="noindent keywords">Index Terms—skin lesion classification, HAM10000, convolutional neural networks, transfer learning, class imbalance, error analysis</p>
+
+<h2>I. Introduction and Problem Statement</h2>
+<p>Melanoma is the deadliest common skin cancer, and early detection decides the outcome. Dermatoscopy improves diagnosis, but reading dermatoscopic images needs training. Our user is a dermatologist or general practitioner who photographs a lesion with a dermatoscope and wants a second opinion: the model predicts which of seven diagnoses the lesion most likely is (actinic keratosis <i>akiec</i>, basal cell carcinoma <i>bcc</i>, benign keratosis <i>bkl</i>, dermatofibroma <i>df</i>, melanoma <i>mel</i>, melanocytic nevus <i>nv</i>, vascular lesion <i>vasc</i>) together with a confidence.</p>
+<p>The costs of errors are very unequal. Calling a melanoma a harmless mole can delay the treatment of a deadly cancer, whereas calling a mole a melanoma only costs an extra examination. The input is an RGB image resized to 128×128×3; the output is a softmax over the 7 classes, trained with (class-weighted) sparse categorical cross-entropy. Because 67&nbsp;% of the images are nevi, plain accuracy would reward a model that ignores the rare and dangerous classes (a majority-class model already reaches 66.8&nbsp;% validation accuracy). We therefore use <b>balanced accuracy</b> (the mean of the per-class recalls, also the official ISIC&nbsp;2018 metric) as the primary metric and report <b>melanoma recall</b> next to it. The project is a course study, not a diagnostic tool.</p>
+
+<h2>II. Dataset and Exploratory Analysis</h2>
+<p>HAM10000 [1] contains 10,015 dermatoscopic images (600×450 pixels) from two clinics in Vienna and Queensland, with metadata (lesion_id, dx, dx_type, age, sex, localization) under a CC BY-NC 4.0 licence. Our EDA (notebook 01) checked the class distribution, missing values, duplicates, label quality, age, sex and body location, image sizes and sample images per class (Fig.&nbsp;1).</p>
+<figure><img src="figures/eda_class_distribution.png" style="width:72%"><figcaption>Fig. 1. Images per class in HAM10000. Nevi (nv) make up 6,705 of 10,015 images; dermatofibroma (df) only 115.</figcaption></figure>
+<p>Table I lists the findings and the modelling decision each one led to.</p>
+<p>Three properties make the data hard. First, the imbalance: the largest class (nv) has 58 times more images than the smallest (df), and the three cancers (mel, bcc, akiec) together are only 19&nbsp;% of the data. Second, several photographs of the same lesion: the 10,015 images show only 7,470 distinct lesions, so about a quarter of the images are extra views of a lesion that is already in the data, often at a different zoom or angle. A random image-level split would put near-copies of a test image into the training set and make the test score too optimistic. Third, the classes overlap visually (Fig.&nbsp;17 in the appendix): melanomas, nevi and benign keratoses are all brown with irregular borders, and the images contain artefacts such as hair, rulers, gel bubbles and the dark circular border of the dermatoscope. The metadata also hold age, sex and body site, but we do not use them as model input, so that the model depends only on the image a user would provide.</p>
+<div class="tblock"><div class="tcap">Table I<br>EDA findings and the decisions they led to</div>
+<table>
+<tr><th class="l">Finding (from notebook 01)</th><th class="l">Decision</th></tr>
+<tr><td class="l">Strong imbalance: nv 6,705 (67&nbsp;%), df 115 (1&nbsp;%), ratio 58:1</td><td class="l">Balanced accuracy as primary metric; class weights from the training set; per-class recall reported</td></tr>
+<tr><td class="l">7,470 lesions for 10,015 images; 1,956 lesions have 2–6 photos</td><td class="l">Split by <code>lesion_id</code> so no lesion appears in two splits</td></tr>
+<tr><td class="l">No duplicate image_id; 57 missing ages, 57 unknown sex, 234 unknown locations</td><td class="l">Use images only; metadata not used as input, so nothing to impute</td></tr>
+<tr><td class="l">Labels: all mel, bcc, akiec confirmed by histology; 3,704 nv by follow-up only</td><td class="l">Some label noise expected for nv/bkl; a failure category in the error analysis</td></tr>
+<tr><td class="l">All images 600×450; hair, rulers, gel bubbles and dark vignettes visible</td><td class="l">Resize to 128×128 for Colab time; flips, rotation, zoom and contrast augmentation</td></tr>
+<tr><td class="l">mel, nv and bkl are all brown and look alike</td><td class="l">Expect these confusions; check them first in the error analysis</td></tr>
+</table></div>
+
+<h2>III. Methodology</h2>
+<h3>A. Preprocessing and split</h3>
+<p>The cleaning step keeps all 10,015 rows (no corrupt or missing files). A stratified split by <code>lesion_id</code> (70/15/15, fixed <code>split_seed</code> 42) gives 7,054 training, 1,464 validation and 1,497 test images with the same class proportions in each split (nv 66.8&nbsp;% ± 0.3), and a check asserts that no lesion is shared between splits. Images are decoded, resized to 128×128 and scaled to [0,&nbsp;1]; for VGG16 the ImageNet mean is subtracted by the same <code>preprocess_for_model</code> function at training and inference time. Class weights (balanced: akiec 4.32, bcc 2.76, bkl 1.30, df 13.26, mel 1.30, nv 0.21, vasc 10.28) and the optional oversampling (every class repeated up to 1,000 images, 7,054 → 10,730) are computed on the training set only. Four augmentations are applied to training images only: horizontal and vertical flips (lesions have no orientation), rotation up to 90°, zoom ±10&nbsp;% and contrast ±10&nbsp;% (different dermatoscope lighting). A <code>tf.data</code> pipeline caches the decoded images.</p>
+<h3>B. Baselines</h3>
+<p>The trivial baseline always predicts nv (validation balanced accuracy 0.143, accuracy 0.666). The learned baseline is a logistic regression on the 3,072 raw pixels of a 32×32 image with balanced class weights; it reaches 0.417 on validation but 0.848 on training, so it overfits strongly. Every neural model is compared with these two numbers (Table III).</p>
+<h3>C. Architectures</h3>
+<p><b>Model A</b> is a custom CNN with four blocks of [3×3 convolution, same padding, ReLU, 2×2 max pooling] with 32, 64, 128 and 256 filters, followed by global average pooling, dropout 0.3, a 128-unit ReLU dense layer, dropout 0.3 and a 7-unit softmax (Fig.&nbsp;2). 3×3 kernels are the smallest that capture a neighbourhood, and stacking them grows the receptive field cheaply; same padding keeps lesion borders; doubling the filters after each pooling keeps the computation per block similar; global average pooling instead of flattening cuts the dense parameters from 2.1&nbsp;M to 32,896 and reduces overfitting; ReLU with He initialization avoids vanishing gradients; softmax with cross-entropy is the standard output and loss for one-of-K classification. <b>Model B</b> uses the VGG16 convolutional base [2] with ImageNet weights, frozen, followed by global average pooling, dropout 0.3, a 256-unit dense layer, dropout 0.3 and the softmax. <b>Model C</b> trains Model B for 10 epochs (Adam, learning rate 10<sup>−3</sup>), then unfreezes block&nbsp;5 and fine-tunes for 15 more epochs at 10<sup>−5</sup>, 100× smaller so that the pretrained filters are adjusted, not destroyed. All models use dropout and early stopping on validation loss (patience 8, best weights restored).</p>
+<figure>
+<div class="arch">
+ <div class="label">Model A — custom CNN (422,215 parameters)</div>
+ <div class="row">
+  <div class="box p">input<b>128×128×3</b></div><span class="arr">→</span>
+  <div class="box c">conv 32<b>128×128×32</b></div><span class="arr">→</span>
+  <div class="box c">pool+conv 64<b>64×64×64</b></div><span class="arr">→</span>
+  <div class="box c">pool+conv 128<b>32×32×128</b></div><span class="arr">→</span>
+  <div class="box c">pool+conv 256<b>16×16×256</b></div>
+ </div>
+ <div class="row">
+  <span class="arr">→</span><div class="box p">pool<b>8×8×256</b></div><span class="arr">→</span>
+  <div class="box p">GAP + drop<b>256</b></div><span class="arr">→</span>
+  <div class="box d">dense ReLU<b>128</b></div><span class="arr">→</span>
+  <div class="box p">dropout<b>128</b></div><span class="arr">→</span>
+  <div class="box d">softmax<b>7</b></div>
+ </div>
+ <div class="label">Models B and C — VGG16 base + new classifier (14,847,815 parameters)</div>
+ <div class="row">
+  <div class="box p">input<b>128×128×3</b></div><span class="arr">→</span>
+  <div class="box v">VGG16 blocks 1–4<b>8×8×512 (frozen)</b></div><span class="arr">→</span>
+  <div class="box v">block 5<b>4×4×512 (C: trained)</b></div><span class="arr">→</span>
+  <div class="box p">GAP + drop<b>512</b></div><span class="arr">→</span>
+  <div class="box d">dense<b>256</b></div><span class="arr">→</span>
+  <div class="box d">softmax<b>7</b></div>
+ </div>
+</div>
+<figcaption>Fig. 2. Architectures with the output shape of every block. Each "conv" is a 3×3 convolution with same padding and ReLU; each "pool" is 2×2 max pooling. GAP = global average pooling.</figcaption>
+</figure>
+<p class="noindent"><b>Hand parameter counts.</b> We counted every layer with Conv2D = (F·F·C<sub>in</sub>+1)·filters and Dense = inputs·units+units, and the totals match <code>model.summary()</code> exactly (notebook 03, Table II).</p>
+<div class="tblock"><div class="tcap">Table II<br>Hand parameter counts (all match model.summary())</div>
+<table>
+<tr><th class="l">Layer</th><th class="l">Formula</th><th>Params</th></tr>
+<tr><td class="l">A conv1</td><td class="l">(3·3·3+1)·32</td><td>896</td></tr>
+<tr><td class="l">A conv2</td><td class="l">(3·3·32+1)·64</td><td>18,496</td></tr>
+<tr><td class="l">A conv3</td><td class="l">(3·3·64+1)·128</td><td>73,856</td></tr>
+<tr><td class="l">A conv4</td><td class="l">(3·3·128+1)·256</td><td>295,168</td></tr>
+<tr><td class="l">A dense / output</td><td class="l">256·128+128 / 128·7+7</td><td>32,896 / 903</td></tr>
+<tr><td class="l"><b>Model A total</b></td><td class="l"></td><td><b>422,215</b></td></tr>
+<tr><td class="l">B/C VGG16 base</td><td class="l">13 conv layers</td><td>14,714,688</td></tr>
+<tr><td class="l">B/C dense / output</td><td class="l">512·256+256 / 256·7+7</td><td>131,328 / 1,799</td></tr>
+<tr><td class="l"><b>B/C total</b> (B trainable)</td><td class="l"></td><td><b>14,847,815</b> (133,127)</td></tr>
+<tr><td class="l">C block 5 (each conv)</td><td class="l">(3·3·512+1)·512</td><td>2,359,808</td></tr>
+<tr><td class="l">C trainable in phase 2</td><td class="l">classifier + 3 convs</td><td>7,212,551</td></tr>
+</table></div>
+<h3>D. GradientTape training step</h3>
+<p>To show what <code>fit()</code> does, <code>src/manual_step.py</code> writes one training step by hand: the forward pass runs inside <code>tf.GradientTape</code>, the loss compares the predictions with the labels, <code>tape.gradient</code> returns the gradient for every trainable weight and the optimizer applies the update. Repeated on one batch, the loss falls from 2.716 to 0.000, because each step reduces the loss on exactly those images.</p>
+
+<h2>IV. Experiments</h2>
+<h3>A. Setup and experiment log</h3>
+<p>Every run is one YAML config that inherits <code>configs/base.yaml</code> and changes one thing. <code>src/train.py</code> writes one row per run to <code>experiments/runs_&lt;login&gt;.csv</code> (run ID, date, author, config, model, seed, all hyper-parameters, parameter count, training time, epochs, validation balanced accuracy, macro-F1, accuracy and melanoma recall) and saves the curves and validation probabilities. The reference for all studies is Model A (Adam, learning rate 10<sup>−3</sup>, batch 32, dropout 0.3, class weights, augmentation, seed 42). All 24 runs were trained on one Colab GPU (NVIDIA L4) on 21 December 2026. Each study has one seed, so differences of a few points are within run-to-run noise; only the final model has three seeds.</p>
+<h3>B. Hyper-parameter studies</h3>
+<p>Table III and Fig.&nbsp;3 summarize the one-factor-at-a-time studies. A learning rate of 0.01 makes the model collapse to one class (it predicts melanoma for everything: recall 1.0, balanced accuracy 0.143), while 10<sup>−4</sup> learns more slowly but slightly better (0.462 vs 0.426). Batch 32 beats 16 and 64, and Adam clearly beats SGD (0.261) and SGD with momentum (0.198), which both stopped early with a high loss at learning rate 0.01. We keep Adam and batch 32; the learning rates of the final model are those of Model C.</p>
+<figure><img src="figures/study_learning_rate.png"><figcaption>Fig. 3. Learning-rate study on Model A: validation balanced accuracy and melanoma recall. Too large a step (0.01) makes training collapse.</figcaption></figure>
+<figure><img src="figures/study_optimizer.png"><figcaption>Fig. 4. Optimizer study on Model A. Adam reaches the best balanced accuracy; both SGD variants stop early with a high loss.</figcaption></figure>
+<figure><img src="figures/study_batch_size.png"><figcaption>Fig. 5. Batch-size study on Model A (16, 32, 64).</figcaption></figure>
+<p>Why does Adam win so clearly? With class weights the loss surface is very uneven: a df image weighs almost 60 times more than an nv image, so the gradients of a mini-batch jump strongly depending on whether it contains a rare image. Adam divides each step by a running estimate of the gradient size and copes with these jumps; plain SGD with one global learning rate either moves too slowly or, at 0.01, overshoots. The batch-size study points the same way: batch 64 sees fewer updates per epoch and stopped after 10 epochs with its best epoch at 2, while batch 16 gives noisier updates. Batch 32 is the compromise we keep.</p>
+<div class="tblock"><div class="tcap">Table III<br>Validation results of all runs (seed 42; final model: 3 seeds)</div>
+<table>
+<tr><th class="l">Run (config)</th><th>Bal. acc.</th><th>Mel. rec.</th><th>Epochs</th></tr>
+<tr><td class="l">Majority class</td><td>0.143</td><td>0.000</td><td>–</td></tr>
+<tr><td class="l">Logistic regression</td><td>0.417</td><td>0.446</td><td>–</td></tr>
+<tr><td class="l">Model A (reference)</td><td>0.426</td><td>0.750</td><td>16</td></tr>
+<tr><td class="l">Model B (frozen VGG16)</td><td>0.526</td><td>0.595</td><td>20</td></tr>
+<tr><td class="l">Model C (fine-tuned VGG16)</td><td>0.645</td><td>0.637</td><td>25</td></tr>
+<tr><td class="l">lr 0.0001 / lr 0.01</td><td>0.462 / 0.143</td><td>0.649 / 1.000</td><td>24 / 11</td></tr>
+<tr><td class="l">batch 16 / batch 64</td><td>0.357 / 0.275</td><td>0.655 / 0.494</td><td>16 / 10</td></tr>
+<tr><td class="l">SGD / SGD + momentum</td><td>0.261 / 0.198</td><td>0.185 / 0.048</td><td>14 / 10</td></tr>
+<tr><td class="l">3 blocks / 5 blocks</td><td>0.479 / 0.222</td><td>0.524 / 0.030</td><td>27 / 9</td></tr>
+<tr><td class="l">no dropout</td><td>0.631</td><td>0.548</td><td>29</td></tr>
+<tr><td class="l">tanh + Glorot / Glorot only</td><td>0.184 / 0.466</td><td>0.000 / 0.601</td><td>12 / 25</td></tr>
+<tr><td class="l">batch normalization</td><td>0.541</td><td>0.476</td><td>29</td></tr>
+<tr><td class="l">focal loss (γ = 2)</td><td>0.475</td><td>0.583</td><td>25</td></tr>
+<tr><td class="l">no augmentation</td><td>0.562</td><td>0.679</td><td>40</td></tr>
+<tr><td class="l">no class weights</td><td>0.477</td><td>0.351</td><td>40</td></tr>
+<tr><td class="l">oversampling to 1,000</td><td>0.540</td><td>0.363</td><td>33</td></tr>
+<tr><td class="l"><b>Final (Model C), 3 seeds</b></td><td><b>0.647 ± 0.001</b></td><td>0.613 ± 0.036</td><td>25</td></tr>
+</table></div>
+<h3>C. Model ablations</h3>
+<p>Each ablation asks one question about Model A (notebook 06, Table III). <i>Dropout:</i> without dropout the validation loss rose from 0.97 to 1.25 after its best epoch while the training loss kept falling (overfitting), yet the score was higher (0.631), which shows that the 16-epoch reference was still underfitting. <i>Activation:</i> with tanh the training loss barely moved (1.96 → 1.84) and the run stopped after 12 epochs; tanh saturates and trains much more slowly here. <i>Initialization:</i> Glorot with ReLU (0.466) is close to He (0.426); He suits ReLU because it scales the weight variance by 2/fan-in to make up for the half of the outputs that ReLU sets to zero. <i>Batch normalization</i> gave 0.541 but no faster convergence and a jumpy validation loss. <i>Depth:</i> three blocks (110,663 parameters) gave 0.479, while five blocks (1,635,143 parameters) collapsed (best epoch 1), because five poolings reduce a 128-pixel image to 4×4 and add 4× more parameters. <i>Focal loss</i> [4] raised balanced accuracy (0.475) but lowered melanoma recall (0.583 vs 0.750). None of these changes was copied to the final model, because they were measured on Model A with one seed.</p>
+<figure><img src="figures/ablation_depth.png"><figcaption>Fig. 6. Depth ablation: three, four (reference) and five convolutional blocks. More parameters do not help on 128-pixel inputs.</figcaption></figure>
+<figure><img src="figures/ablation_dropout.png"><figcaption>Fig. 7. Dropout ablation. Removing dropout raised the validation score of this single run, which also trained longer (29 epochs) than the reference (16).</figcaption></figure>
+<h3>D. Data ablations</h3>
+<p>Fig.&nbsp;8 shows the per-class validation recall for three imbalance settings (notebook 05). Without any technique the model finds 93.6&nbsp;% of nevi but no dermatofibroma and only 35.1&nbsp;% of melanomas. Class weights raise df (0.588), mel (0.750) and vasc (0.682) at the cost of nv (0.582) and bcc (0.014). Oversampling raises akiec (0.605) and df (0.412) while keeping nv at 0.925 and gives the best balanced accuracy (0.540), but a low melanoma recall (0.363). We keep class weights because they give the highest melanoma recall. Without augmentation the training loss fell to 0.79 while the validation loss rose from 0.92 to 1.14, so the train/validation gap grew; its score was still higher (0.562) because augmentation slows learning and the reference stopped at epoch 16.</p>
+<figure><img src="figures/imbalance_per_class_recall.png"><figcaption>Fig. 8. Validation recall per class for no imbalance handling, class weights and oversampling (Model A).</figcaption></figure>
+
+<h2>V. Results and Error Analysis</h2>
+<h3>A. Model selection and training curves</h3>
+<p>The final model was chosen on validation balanced accuracy among Models A, B and C: Model C (0.645) beats Model B (0.526) and Model A (0.426) and has a melanoma recall of 0.637. Trained with seeds 42, 7 and 123 it gives 0.6466, 0.6477 and 0.6479 (0.647 ± 0.001). Fig.&nbsp;10 shows its curves: the validation loss falls from 1.34 to 0.78 (best epoch 23) and stays close to the training loss (0.71), and the fine-tuning phase after epoch 10 gives a clear second improvement, so the model neither overfits nor underfits badly. Model A, in contrast, stopped after 16 epochs with a training accuracy of only 0.47 (underfitting), and Model B was still improving after its 20 epochs.</p>
+<figure><img src="figures/curves_model_a.png"><figcaption>Fig. 9. Training and validation curves of Model A. Early stopping keeps the weights of epoch 8; validation loss is noisy and the training accuracy stays below 0.5.</figcaption></figure>
+<p>Why does transfer learning help so much here? Model A must learn edges, colours and textures from 7,054 images, of which only about 1,500 are not nevi. VGG16 brings filters learned on 1.2 million ImageNet photographs; even frozen they describe colour and texture well enough to reach 0.526. Fine-tuning the last block adapts the most specific filters to dermatoscopic patterns (pigment network, globules, vessels) and adds another 12 points. The price is size: 14.8 million parameters instead of 0.4 million, 59.5 MB on disk and twice the training time.</p>
+<figure><img src="figures/curves_model_c.png"><figcaption>Fig. 10. Training and validation loss (left) and accuracy (right) of Model C. The dotted line marks the start of fine-tuning (block 5 unfrozen, learning rate 10<sup>−5</sup>).</figcaption></figure>
+<h3>B. Test results</h3>
+<p>The test set was used once, by <code>python -m src.evaluate</code>, after the model was frozen (Table IV). The final model improves on logistic regression by 18 points of balanced accuracy and 25 points of melanoma recall, with a one-vs-rest ROC-AUC of 0.917 (Fig.&nbsp;12). Per class (seed 42), vasc (recall 0.818), df (0.727) and nv (0.727) are found best, akiec (0.451), bcc (0.494) and bkl (0.497) worst; melanoma precision is only 0.341, so two of three melanoma alarms are false.</p>
+<div class="tblock"><div class="tcap">Table IV<br>Test-set results (final model: mean ± std over 3 seeds)</div>
+<table>
+<tr><th class="l">Model</th><th>Bal. acc.</th><th>Mel. rec.</th><th>Macro-F1</th><th>Acc.</th><th>AUC</th></tr>
+<tr><td class="l">Majority</td><td>0.143</td><td>0.000</td><td>0.114</td><td>0.668</td><td>0.500</td></tr>
+<tr><td class="l">Log. regression</td><td>0.428</td><td>0.387</td><td>0.356</td><td>0.550</td><td>0.813</td></tr>
+<tr><td class="l"><b>Final model</b></td><td><b>0.609</b><br>± 0.010</td><td><b>0.639</b><br>± 0.021</td><td><b>0.529</b><br>± 0.010</td><td><b>0.658</b><br>± 0.015</td><td><b>0.917</b><br>± 0.004</td></tr>
+</table></div>
+<div class="tblock"><div class="tcap">Table V<br>Per-class test metrics of the final model (seed 42)</div>
+<table>
+<tr><th class="l">Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>
+<tr><td class="l">akiec</td><td>0.426</td><td>0.451</td><td>0.438</td><td>51</td></tr>
+<tr><td class="l">bcc</td><td>0.585</td><td>0.494</td><td>0.535</td><td>77</td></tr>
+<tr><td class="l">bkl</td><td>0.373</td><td>0.497</td><td>0.426</td><td>157</td></tr>
+<tr><td class="l">df</td><td>0.250</td><td>0.727</td><td>0.372</td><td>22</td></tr>
+<tr><td class="l">mel</td><td>0.341</td><td>0.619</td><td>0.440</td><td>168</td></tr>
+<tr><td class="l">nv</td><td>0.939</td><td>0.727</td><td>0.820</td><td>1,000</td></tr>
+<tr><td class="l">vasc</td><td>0.692</td><td>0.818</td><td>0.750</td><td>22</td></tr>
+<tr><td class="l">macro average</td><td>0.515</td><td>0.619</td><td>0.540</td><td>1,497</td></tr>
+</table></div>
+<p>Table V shows the pattern behind these numbers. The class weights push the model towards the rare classes, so their recall is high but their precision is low: df is found in 73&nbsp;% of cases, but only one of four df predictions is correct. For nv the opposite holds: precision 0.939, recall 0.727, because about a quarter of the nevi are given a rarer label. This trade-off is what we asked for when we chose balanced accuracy and class weights: in a screening setting a false alarm is cheaper than a missed cancer. The seed-to-seed spread on the test set (± 0.010 balanced accuracy, ± 0.021 melanoma recall) is about ten times larger than on validation, mainly because the test set has only 22 df and 22 vasc images, so a single image changes their recall by 4.5 points.</p>
+<figure><img src="figures/test_confusion_matrix.png" style="width:78%"><figcaption>Fig. 11. Test confusion matrix of the final model (seed 42). The largest off-diagonal count is nv predicted as mel (156 images).</figcaption></figure>
+<figure><img src="figures/test_roc.png" style="width:78%"><figcaption>Fig. 12. One-vs-rest ROC curves on the test set (seed 42), macro AUC 0.922.</figcaption></figure>
+<h3>C. Error analysis</h3>
+<p>We inspected the 25 most confident test mistakes (Fig.&nbsp;13, <code>experiments/error_analysis_test.csv</code>) and grouped them into four categories. <b>Similar classes (15):</b> brown lesions without a decisive feature, for example a melanoma predicted as nevus with 0.98 confidence (ISIC_0033154) and a nevus predicted as melanoma (0.93, ISIC_0032035); two lesions appear twice, so the model is consistently wrong on them. <b>Poor image quality (7):</b> dense hair over the lesion (a melanoma called bcc with 0.99), blur, strong dark vignettes and ruler marks; Grad-CAM (Section VI) shows that for the actinic keratosis predicted as dermatofibroma (0.99) the model looked at the ruler. <b>Unusual pattern (2):</b> gel bubbles and patterned skin around the lesion. <b>Rare class (1):</b> a faint akiec predicted as df; akiec has only 233 training images. These labels come from visual inspection by students, not from a dermatologist.</p>
+<figure class="span"><img src="figures/test_worst_errors.png" style="width:62%"><figcaption>Fig. 13. The 25 most confident test mistakes with the true class, the predicted class and the top-3 probabilities.</figcaption></figure>
+<h3>D. Main confusion and a fix</h3>
+<p>The most common confusion is nv → mel (156 test images), followed by nv → bkl (71) and bkl → mel (34). As a fix we tested multiplying the nevus probability by a factor chosen on validation. Every factor above 1 raised nevus recall (0.765 → 0.958 at factor 6) but lowered validation balanced accuracy (0.647 → 0.572), so the factor chosen on validation was 1.0 and the test numbers did not change. Rejecting the fix was the right call: it would turn more melanomas into nevi, the costliest error. A more promising fix is a higher input resolution (128 pixels lose the fine pigment network that separates mel from nv) and more melanoma and nevus examples from other sources.</p>
+
+<h2>VI. Deployment</h2>
+<p><code>src/predict.py</code> is the single entry point: it rebuilds the architecture from <code>models/final_seed42.yaml</code>, loads the weights and applies the same <code>load_image</code> and <code>preprocess_for_model</code> functions as training, then returns the class, its confidence and all seven probabilities. A Gradio app (<code>app/app.py</code>) and a FastAPI web studio with Grad-CAM (<code>app/web.py</code>, Docker image) are built on top of it. On a Colab L4 GPU the model needs 37.4 ± 0.8 ms per image (batch 1, preprocessing included), and the weight file is 59.5 MB. The whole test evaluation is reproduced from a fresh clone with one command, <code>bash reproduce.sh</code>, which downloads the data and the three final models from the repository's release page.</p>
+<figure><img src="figures/prediction_demo.png"><figcaption>Fig. 14. Output of the inference pipeline on unseen test images: predicted class, confidence and the probabilities of all seven classes.</figcaption></figure>
+<p><b>Reproducibility.</b> Seeds are fixed for Python, NumPy and TensorFlow (<code>set_seed</code>), the split seed is fixed separately so that the split never changes when the training seed changes, and package versions are pinned in <code>requirements.txt</code>. Every number in this report can be found in <code>experiments/runs_*.csv</code>, <code>experiments/test_results.json</code>, <code>optimization.json</code> and <code>generalization_isic2019_test.json</code>, and every figure in <code>report/figures/</code>. A GitHub Actions workflow runs 16 unit tests on every push (split leakage, preprocessing, the three architectures, Grad-CAM, the web API).</p>
+<p><b>Optimization.</b> Dynamic-range quantization to TFLite makes the model 4.0× smaller (14.9 MB) and 6.4× faster on one CPU thread (24.8 vs 159.8 ms per image, batch 1, model only), with a validation balanced accuracy of 0.646 instead of 0.650; both models agree on 98.6&nbsp;% of the validation images.</p>
+<p><b>Second dataset.</b> Without retraining, the final model reaches only 0.366 ± 0.009 balanced accuracy on the ISIC 2019 test set (6,026 images after dropping the SCC and unknown classes; ROC-AUC 0.752). On the images that also form the ISIC 2018 test set, from the same clinics as HAM10000, it keeps 0.584; on the images added in 2019 from other hospitals it falls to 0.295. bkl is predicted far too often (precision 0.16) and akiec (recall 0.10) and bcc (0.16) are mostly missed.</p>
+<figure><img src="figures/generalization_isic2019_test_confusion_matrix.png" style="width:78%"><figcaption>Fig. 15. Confusion matrix of the final model (seed 42) on the ISIC 2019 test set, without retraining.</figcaption></figure>
+<p>The leakage check found no image shared between ISIC 2019 and HAM10000, so the drop is a real domain shift: other dermatoscopes and lighting, other patients and a different class mix (22&nbsp;% melanomas instead of 11&nbsp;%). This is the most important limitation of our model.</p>
+<figure><img src="figures/gradcam_examples.png"><figcaption>Fig. 16. Grad-CAM of the final model: on correct predictions (left) the heat is on the lesion; on two of the three mistakes (right) it is on the ruler and on hair.</figcaption></figure>
+
+<h2>VII. Limitations, Ethics and Future Work</h2>
+<p><b>Limitations.</b> All studies and ablations use one seed, so small differences are not significant, and they were run on Model A only. The 128-pixel input loses fine detail. Melanoma precision is low (0.341) and two of three alarms are false. The model generalizes poorly to other hospitals (0.366 on ISIC 2019) and has never seen squamous cell carcinoma or other lesion types, so it will force any such lesion into one of seven classes. Part of the nv labels rely on follow-up rather than histology.</p>
+<p><b>Ethics.</b> The images are health data; we used them under the dataset licence for non-commercial research and did not try to identify patients. HAM10000 comes mostly from patients with light skin, so performance on darker skin types is unknown and likely worse. The model must not be used for diagnosis; at most it could flag lesions for a specialist, and a false reassurance on a melanoma could cause real harm.</p>
+<p><b>Lessons learned.</b> (1) The split matters more than the model: splitting by lesion is the only honest choice when one lesion has several photographs. (2) Transfer learning was worth more than any tuning on the small custom CNN (+22 points of balanced accuracy from Model A to Model C). (3) Single-seed studies can mislead: the reference run happened to stop early, so several ablations look better than the reference only because they trained longer. (4) Choosing the fix on validation protected us from a change that would have looked reasonable but increased the number of missed melanomas.</p>
+<p><b>Future work.</b> Train at 224 pixels, repeat the studies with three seeds on Model C, try oversampling and focal loss on the fine-tuned network, add data from other hospitals (ISIC 2019 training set), and tune a decision threshold for melanoma that favours recall.</p>
+
+<h2>VIII. Team Contributions</h2>
+<div class="tblock"><div class="tcap">Table VI<br>Contributions (runs: rows in experiments/runs_&lt;login&gt;.csv)</div>
+<table>
+<tr><th class="l">Member</th><th class="l">Work package</th><th class="l">Main files</th><th class="l">Experiments</th></tr>
+<tr><td class="l">Habiba Osama</td><td class="l">Tech lead, EDA, baselines, Model A, final model</td><td class="l">src/train.py, src/models.py (baselines, A), configs/final.yaml, nb 00, 01, 07</td><td class="l">baselines, Model A, final model × 3 seeds</td></tr>
+<tr><td class="l">Ganna Mohamed</td><td class="l">Data pipeline, imbalance, augmentation, second dataset, repository</td><td class="l">data/, src/data.py, src/generalization.py, nb 05, 10, 14, reproduce.sh</td><td class="l">no augmentation, no class weights, oversampling, ISIC 2019</td></tr>
+<tr><td class="l">Mariam Ahmed</td><td class="l">Models B and C, hand counts, GradientTape, model ablations, Grad-CAM</td><td class="l">src/config.py, src/augment.py, src/models.py (B, C, focal), src/manual_step.py, src/gradcam.py, nb 03, 06, 12</td><td class="l">Models B, C; 7 model ablations</td></tr>
+<tr><td class="l">Mohamed Tamer</td><td class="l">Experiment log, tuning studies, TFLite</td><td class="l">src/experiment_log.py, lr/bs/opt configs, src/optimize.py, nb 02, 11</td><td class="l">learning rate, batch size, optimizer; TFLite</td></tr>
+<tr><td class="l">Ahmed Ibrahim</td><td class="l">Evaluation, error analysis, inference, demo</td><td class="l">src/evaluate.py, src/predict.py, app/, deploy/, nb 04, 08, 09, 13</td><td class="l">validation matrices, test evaluation, benchmark; ran the full Colab session</td></tr>
+</table></div>
+<p><b>Use of AI tools.</b> AI coding assistants (Anthropic's Claude and an AI agent inside Google Colab) were used to draft code skeletons and notebooks, the run-all notebook, the packaging fixes and a first draft of this report. Every member reviewed the code of their work package and is able to explain it; all numbers come from our own runs in the repository.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>P. Tschandl, C. Rosendahl, and H. Kittler, "The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions," <i>Scientific Data</i>, vol. 5, 180161, 2018.</li>
+<li>K. Simonyan and A. Zisserman, "Very deep convolutional networks for large-scale image recognition," in <i>Proc. ICLR</i>, 2015.</li>
+<li>D. P. Kingma and J. Ba, "Adam: A method for stochastic optimization," in <i>Proc. ICLR</i>, 2015.</li>
+<li>T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, "Focal loss for dense object detection," in <i>Proc. ICCV</i>, 2017.</li>
+<li>K. He, X. Zhang, S. Ren, and J. Sun, "Delving deep into rectifiers: Surpassing human-level performance on ImageNet classification," in <i>Proc. ICCV</i>, 2015.</li>
+<li>S. Ioffe and C. Szegedy, "Batch normalization: Accelerating deep network training by reducing internal covariate shift," in <i>Proc. ICML</i>, 2015.</li>
+<li>N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, "Dropout: A simple way to prevent neural networks from overfitting," <i>JMLR</i>, vol. 15, pp. 1929–1958, 2014.</li>
+<li>R. R. Selvaraju et al., "Grad-CAM: Visual explanations from deep networks via gradient-based localization," in <i>Proc. ICCV</i>, 2017.</li>
+<li>N. Codella et al., "Skin lesion analysis toward melanoma detection 2018: A challenge hosted by the ISIC," arXiv:1902.03368, 2019; ISIC 2019 challenge data (BCN20000, HAM10000, MSK).</li>
+<li>F. Chollet et al., Keras, https://keras.io; M. Abadi et al., TensorFlow, https://tensorflow.org.</li>
+</ol>
+<h2>Appendix</h2>
+<figure><img src="figures/eda_samples.png"><figcaption>Fig. 17. Five random training images per class (rows: akiec, bcc, bkl, df, mel, nv, vasc). Brown classes look alike; hair, rulers and dark borders are common.</figcaption></figure>
+</div>
+</body>
+</html>
