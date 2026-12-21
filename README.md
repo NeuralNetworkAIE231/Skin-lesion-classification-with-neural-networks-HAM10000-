@@ -4,27 +4,33 @@
 Given a dermatoscopic photo of a skin lesion, predict which of 7 diagnoses it is
 (akiec, bcc, bkl, df, mel, nv, vasc) with a confidence. Missing a melanoma is the most
 costly error, so the primary metric is **balanced accuracy** (mean per-class recall) and we
-also report **melanoma recall**. 
+also report **melanoma recall**. Course project, not a diagnostic tool.
 
 Dataset: HAM10000, Tschandl et al. (2018), *Scientific Data* 5:180161, CC BY-NC 4.0. See `data/README.md`.
 
-## Results (validation; test numbers added once, at the end)
-| Model | Balanced acc. | Melanoma recall | Macro-F1 |
-|---|---|---|---|
-| Majority class (nv) | | | |
-| Logistic regression, 32×32 pixels | | | |
-| Model A: custom CNN | | | |
-| Model B: VGG16 frozen | | | |
-| Model C: VGG16 fine-tuned (3 seeds) | | | |
+## Results
+Model selection uses the validation set only. The test set is used once, at the end, by
+`python -m src.evaluate` (numbers below are filled from `experiments/test_results.json`).
+
+| Model | Val balanced acc. | Test balanced acc. | Test melanoma recall | Test macro-F1 | Test ROC-AUC |
+|---|---|---|---|---|---|
+| Majority class (nv) | | | | | |
+| Logistic regression, 32×32 pixels | | | | | |
+| Model A: custom CNN | | – | – | – | – |
+| Model B: VGG16 frozen | | – | – | – | – |
+| Model C: VGG16 fine-tuned | | – | – | – | – |
+| **Final model** (`configs/final.yaml`, 3 seeds, mean ± std) | | | | | |
+
+Inference: ___ ms per image on ___, model size ___ MB (`python -m src.predict <folder> --benchmark`).
 
 ## Team
 | Member | Role | Owns |
 |---|---|---|
-| Habiba Osama Mohamed Mohamed | Tech Lead + EDA & baselines | repo structure, configs, `src/train.py`, `src/models.py` (baselines, Model A), `notebooks/00_colab_runner.ipynb`, `notebooks/01_eda.ipynb` |
-| Ganna Mohamed | Data Engineer | `data/`, `src/data.py` |
-| Mariam Ahmed Mansour Abdullah | Model Architect | `src/config.py`, `src/augment.py`, `src/models.py` (Models B, C), `src/manual_step.py`, `notebooks/03_architecture.ipynb` |
-| Mohamed Tamer Ahmed | Experimentation Engineer | `src/experiment_log.py`, optimizer configs, `notebooks/02_results.ipynb` |
-| Ahmed Ibrahim Mohamed | Evaluation & Deployment | `src/evaluate.py`, `src/predict.py`, `notebooks/04_evaluation.ipynb`, `app/` |
+| Habiba Osama Mohamed Mohamed | Tech Lead + EDA & baselines | repo structure, `src/train.py`, `src/models.py` (baselines, Model A), `configs/final.yaml`, notebooks 00, 01, 07, final model (3 seeds), `report/` |
+| Ganna Mohamed | Data Engineer | `data/`, `src/data.py` (split, imbalance, oversampling), data ablations (notebook 05) |
+| Mariam Ahmed Mansour Abdullah | Model Architect | `src/config.py`, `src/augment.py`, `src/models.py` (Models B, C, focal loss), `src/manual_step.py`, notebooks 03 and 06 |
+| Mohamed Tamer Ahmed | Experimentation Engineer | `src/experiment_log.py`, tuning configs (optimizer, learning rate, batch size), notebook 02 |
+| Ahmed Ibrahim Mohamed | Evaluation & Deployment | `src/evaluate.py`, `src/predict.py`, `app/app.py`, notebooks 04 and 08 |
 
 ## Setup
 ```bash
@@ -51,11 +57,44 @@ python -m src.train --config configs/baseline_logreg.yaml --author <github-login
 python -m src.train --config configs/model_a_cnn.yaml --author <github-login>
 python -m src.train --config configs/model_b_vgg16_frozen.yaml --author <github-login>
 python -m src.train --config configs/model_c_vgg16_finetune.yaml --author <github-login>
+python -m src.train --config configs/lr_0.0001.yaml --author <github-login>       # any study / ablation config
 ```
 On Colab use `notebooks/00_colab_runner.ipynb`. Every run appends a row to
 `experiments/runs_<github-login>.csv` and saves its curves in `experiments/curves/`.
 
+| Configs | Study |
+|---|---|
+| `baseline_*.yaml`, `model_a_cnn.yaml`, `model_b_*.yaml`, `model_c_*.yaml` | baselines and the 3 models |
+| `opt_*.yaml`, `lr_*.yaml`, `bs_*.yaml` | optimizer, learning rate, batch size (reference = `model_a_cnn.yaml`) |
+| `abl_*.yaml`, `arch_*.yaml`, `loss_focal.yaml`, `imb_oversample.yaml` | ablations (one change each vs `model_a_cnn.yaml`) |
+| `final.yaml` | the final model, chosen on validation |
+
+## Final model, test numbers and demo
+```bash
+# final model, 3 seeds (saved as models/final_seed<seed>.weights.h5 + .yaml)
+for s in 42 7 123; do python -m src.train --config configs/final.yaml --author <login> --seed $s --save-as final_seed$s; done
+# ONE command for every test number (final model x 3 seeds + both baselines), run once at the end
+python -m src.evaluate --models final_seed42 final_seed7 final_seed123
+# predict one image / measure speed and size
+python -m src.predict path/to/image.jpg
+python -m src.predict data/raw/ham10000/HAM10000_images_part_1 --benchmark
+# live demo (add --share on Colab)
+python -m app.app
+```
+
 ## Layout
-`configs/` one YAML per experiment · `data/` download script · `notebooks/` EDA and results ·
+`configs/` one YAML per experiment · `data/` download script · `notebooks/` EDA, results, ablations, final model, test evaluation ·
 `src/` data, models, train, evaluate, predict · `experiments/` run log · `models/` saved model ·
 `app/` demo · `report/` PDF and slides
+
+## Bonus
+
+| Bonus item (spec) | What we did | Command / file | Evidence |
+|---|---|---|---|
+| Deployed public demo | web studio (prediction, Grad-CAM, metrics) as a Docker app on Hugging Face Spaces | `deploy/push_to_hf_space.py`, notebook 13 | Space link: ___ |
+| Unit tests with CI | pytest on synthetic data (upload checks, no-fake-prediction rule, split leakage, all 3 architectures, Grad-CAM, second-dataset labels) on every push / PR | `tests/`, `.github/workflows/ci.yml` | [Actions](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/actions) |
+| Second dataset (generalization) | final model, trained on HAM10000 only, evaluated without retraining on the ISIC 2019 test set | `python -m src.generalization`, notebook 10 | `experiments/generalization_isic2019_test.json` |
+| Model size / speed optimization | TFLite dynamic-range quantization, size + latency + accuracy measured on the validation set | `python -m src.optimize`, notebook 11 | table in report |
+
+Start the web studio locally with `python -m app.web` (the Gradio demo `app/app.py` still works).
+Step-by-step instructions: [BONUS_GUIDE.md](BONUS_GUIDE.md).
