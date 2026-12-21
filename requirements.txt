@@ -1,6 +1,6 @@
 # Pinned versions, tested on Python 3.13 (the Python version of Google Colab in December 2026).
-# The final models were trained on Colab with Python 3.13; these pins load them and pass the tests.
-tensorflow==2.20.0
+# The final models were trained on Colab with Python 3.13; these pins load them and pass the tests (also checked with TF 2.20).
+tensorflow==2.22.0
 keras==3.16.0
 numpy==2.2.6
 pandas==2.2.3
