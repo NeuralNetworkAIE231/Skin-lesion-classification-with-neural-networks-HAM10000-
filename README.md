@@ -14,14 +14,23 @@ Model selection uses the validation set only. The test set is used once, at the 
 
 | Model | Val balanced acc. | Test balanced acc. | Test melanoma recall | Test macro-F1 | Test ROC-AUC |
 |---|---|---|---|---|---|
-| Majority class (nv) | | | | | |
-| Logistic regression, 32×32 pixels | | | | | |
-| Model A: custom CNN | | – | – | – | – |
-| Model B: VGG16 frozen | | – | – | – | – |
-| Model C: VGG16 fine-tuned | | – | – | – | – |
-| **Final model** (`configs/final.yaml`, 3 seeds, mean ± std) | | | | | |
+| Majority class (nv) | 0.143 | 0.143 | 0.000 | 0.114 | 0.500 |
+| Logistic regression, 32×32 pixels | 0.417 | 0.428 | 0.387 | 0.356 | 0.813 |
+| Model A: custom CNN | 0.426 | – | – | – | – |
+| Model B: VGG16 frozen | 0.526 | – | – | – | – |
+| Model C: VGG16 fine-tuned | 0.645 | – | – | – | – |
+| **Final model** (`configs/final.yaml` = Model C, 3 seeds, mean ± std) | 0.647 ± 0.001 | **0.609 ± 0.010** | 0.639 ± 0.021 | 0.529 ± 0.010 | 0.917 ± 0.004 |
 
-Inference: ___ ms per image on ___, model size ___ MB (`python -m src.predict <folder> --benchmark`).
+Most common test confusion: nevus predicted as melanoma (156 images). All runs: `experiments/runs_*.csv`;
+test details: `experiments/test_results.json`; figures: `report/figures/`.
+
+Inference: 37.4 ms per image on a Colab L4 GPU (batch 1, with preprocessing), model size 59.5 MB
+(`python -m src.predict <folder> --benchmark`). TFLite version: 14.9 MB, 24.8 ms per image on one CPU
+thread (vs 159.8 ms for the Keras model), validation balanced accuracy 0.646 vs 0.650
+(`experiments/optimization.json`).
+
+Second dataset (ISIC 2019 test, no retraining, 3 seeds): balanced accuracy 0.366 ± 0.009
+(`experiments/generalization_isic2019_test.json`).
 
 ## Team
 | Member | Role | Owns |
@@ -46,7 +55,7 @@ cd Skin-lesion-classification-with-neural-networks-HAM10000-
 bash reproduce.sh
 ```
 It installs the pinned packages, downloads HAM10000, downloads the three final models
-(seeds 42, 7, 123) from the [v1.0 release](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/releases/tag/v1.0),
+(seeds 42, 7, 123) from the [models release](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/releases/tag/models),
 and evaluates them and both baselines once on the test set. Results go to
 `experiments/test_results.json` and `report/figures/`. No training is needed.
 
@@ -94,7 +103,7 @@ python -m app.app
 | Deployed public demo | web studio (prediction, Grad-CAM, metrics) as a Docker app on Hugging Face Spaces | `deploy/push_to_hf_space.py`, notebook 13 | Space link: ___ |
 | Unit tests with CI | pytest on synthetic data (upload checks, no-fake-prediction rule, split leakage, all 3 architectures, Grad-CAM, second-dataset labels) on every push / PR | `tests/`, `.github/workflows/ci.yml` | [Actions](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/actions) |
 | Second dataset (generalization) | final model, trained on HAM10000 only, evaluated without retraining on the ISIC 2019 test set | `python -m src.generalization`, notebook 10 | `experiments/generalization_isic2019_test.json` |
-| Model size / speed optimization | TFLite dynamic-range quantization, size + latency + accuracy measured on the validation set | `python -m src.optimize`, notebook 11 | table in report |
+| Model size / speed optimization | TFLite dynamic-range quantization, size + latency + accuracy measured on the validation set | `python -m src.optimize`, notebook 11 | `experiments/optimization.json` |
 
 Start the web studio locally with `python -m app.web` (the Gradio demo `app/app.py` still works).
 Step-by-step instructions: [BONUS_GUIDE.md](BONUS_GUIDE.md).

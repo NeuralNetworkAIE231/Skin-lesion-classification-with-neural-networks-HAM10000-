@@ -1,6 +1,6 @@
-"""Download the trained final models from the v1.0 GitHub release into models/.
+"""Download the trained final models from the "models" GitHub release into models/.
 
-The weight files are too big to keep in git, so they are attached to the v1.0 release.
+The weight files are too big to keep in git, so they are attached to the "models" release.
 This lets a fresh copy of the repository reproduce the test numbers without training again.
 
 Usage (from the project root):
@@ -13,7 +13,7 @@ import urllib.request
 from src.config import ROOT
 
 RELEASE_URL = ("https://github.com/NeuralNetworkAIE231/"
-               "Skin-lesion-classification-with-neural-networks-HAM10000-/releases/download/v1.0")
+               "Skin-lesion-classification-with-neural-networks-HAM10000-/releases/download/models")
 MODELS_DIR = ROOT / "models"
 DEFAULT_NAMES = ["final_seed42", "final_seed7", "final_seed123"]
 
