@@ -1,0 +1,24 @@
+{
+  "model": "final_seed42",
+  "split": "validation",
+  "samples": 1464,
+  "device": "CPU / x86_64",
+  "threads": 1,
+  "timing": "model-only, warmed, batch 1",
+  "method": "dynamic-range quantization; Keras weights file vs TFLite artifact",
+  "original": {
+    "size_mb": 59.4617,
+    "mean_ms": 159.836,
+    "median_ms": 159.675,
+    "balanced_accuracy": 0.649643593959336,
+    "macro_f1": 0.5820907639268664
+  },
+  "optimized": {
+    "size_mb": 14.9293,
+    "mean_ms": 24.813,
+    "median_ms": 24.897,
+    "balanced_accuracy": 0.6456306823628386,
+    "macro_f1": 0.5805685102986853
+  },
+  "prediction_agreement": 0.985655737704918
+}

@@ -1,0 +1,47 @@
+run:
+  author: habiba-abdelwahab
+  seed: 123
+  notes: final model
+data:
+  root: data/raw/ham10000
+  metadata_file: HAM10000_metadata.csv
+  classes:
+  - akiec
+  - bcc
+  - bkl
+  - df
+  - mel
+  - nv
+  - vasc
+  group_col: lesion_id
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+  split_seed: 42
+  image_size: 128
+  baseline_image_size: 32
+  class_weights: true
+  oversample_to: 0
+  augment:
+    flip: true
+    rotation: 0.25
+    zoom: 0.1
+    contrast: 0.1
+model:
+  name: vgg16_finetune
+  dropout: 0.3
+  dense_units: 256
+  pretrained_weights: imagenet
+train:
+  optimizer: adam
+  learning_rate: 0.001
+  momentum: 0.9
+  batch_size: 32
+  epochs: 10
+  early_stopping_patience: 8
+  fine_tune_learning_rate: 1.0e-05
+  fine_tune_epochs: 15
+eval:
+  primary_metric: balanced_accuracy
+  watch_class: mel
