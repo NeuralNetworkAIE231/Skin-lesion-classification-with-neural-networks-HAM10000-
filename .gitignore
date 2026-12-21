@@ -6,3 +6,4 @@ models/*.joblib
 models/*.weights.h5
 models/*.tflite
 .pytest_cache/
+models/*.zip
