@@ -4,16 +4,22 @@
 
 | File | What it is |
 |---|---|
-| `final_seed42.yaml` | full config of the run: image size, class order, model type. This is the preprocessing "object" `src/predict.py` needs. Small, **commit it**. |
-| `final_seed42.weights.h5` | trained weights only (no optimizer state). Model A is about 2 MB; VGG16 models are about 60 MB. |
+| `final_seed42.yaml` | full config of the run: image size, class order, model type. This is the preprocessing information `src/predict.py` needs. Small, committed. |
+| `final_seed42.weights.h5` | trained weights only (no optimizer state), about 59.5 MB for the VGG16-based final model. |
 
-The weights files are in `.gitignore` because GitHub refuses files over 100 MB and the browser
-upload stops at 25 MB. Put them in the **GitHub Release v1.0** instead:
-repo page → Releases → Draft a new release → tag `v1.0` → drag the three `.weights.h5` files in.
+The weight files are not in git (GitHub refuses files over 100 MB in a repository and they would
+bloat the history). The three final models (seeds 42, 7 and 123) are in the GitHub release
+[`models`](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/releases/tag/models)
+as one zip, `HAM10000_final_models.zip`. Download and unpack them into this folder with
 
-To reproduce the test numbers on a clean machine: download the three `.weights.h5` files from the
-release into this folder, then run
+```bash
+python -m src.download_weights
+```
+
+then reproduce the test numbers with
 
 ```bash
 python -m src.evaluate --models final_seed42 final_seed7 final_seed123
 ```
+
+(`bash reproduce.sh` does both, plus the dataset download.)

@@ -1,9 +1,9 @@
 # Reference configuration for HAM10000 (image track).
 # Every experiment copies this file and changes ONE thing (spec 3.5).
-# Lines marked GUESS are starting values to confirm with experiments.
+# The values below were checked with the studies and ablations in experiments/runs_*.csv.
 
 run:
-  author: "TODO-your-github-login"
+  author: "unknown"                # set per run with --author <github-login>
   seed: 42
   notes: "reference configuration"
 
@@ -15,19 +15,19 @@ data:
   group_col: lesion_id             # images of the same lesion stay in one split (no leakage)
   split: {train: 0.70, val: 0.15, test: 0.15}
   split_seed: 42                   # FIXED: the split never changes, even when run.seed changes
-  image_size: 128                  # GUESS: 600x450 originals resized to 128x128 to fit Colab time
+  image_size: 128                  # 600x450 originals resized to 128x128 to fit the Colab time budget
   baseline_image_size: 32          # logistic-regression baseline works on 32x32x3 = 3072 pixels
   class_weights: true              # imbalance technique 1: weighted loss
   oversample_to: 0                 # imbalance technique 2: repeat rare-class images up to N per class (0 = off)
   augment:                         # applied to the TRAINING set only
     flip: true                     # lesions have no "up" or "left", so flips keep the label
-    rotation: 0.25                 # GUESS: fraction of a full turn (0.25 = up to 90 degrees)
-    zoom: 0.1                      # GUESS
-    contrast: 0.1                  # GUESS: simulates different dermatoscope lighting
+    rotation: 0.25                 # fraction of a full turn (0.25 = up to 90 degrees)
+    zoom: 0.1
+    contrast: 0.1                  # simulates different dermatoscope lighting
 
 model:
   name: custom_cnn                 # majority | logreg | custom_cnn | vgg16_frozen | vgg16_finetune
-  dropout: 0.3                     # GUESS: tune in milestone 4
+  dropout: 0.3                     # see the dropout ablation (abl_no_dropout.yaml)
   dense_units: 128
 
 train:

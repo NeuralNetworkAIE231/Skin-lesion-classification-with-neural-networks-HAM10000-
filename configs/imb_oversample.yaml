@@ -5,4 +5,4 @@ inherit: model_a_cnn.yaml
 run: {notes: "imbalance: oversampling to 1000 per class, no class weights"}
 data:
   class_weights: false
-  oversample_to: 1000     # GUESS: about the size of the 2nd biggest class (mel/bkl)
+  oversample_to: 1000     # about the size of the 2nd biggest class (mel/bkl)

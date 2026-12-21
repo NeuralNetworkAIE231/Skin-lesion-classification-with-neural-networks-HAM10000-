@@ -46,7 +46,7 @@ Second dataset (ISIC 2019 test, no retraining, 3 seeds): balanced accuracy 0.366
 pip install -r requirements.txt
 python data/download.py          # about 3 GB into data/raw/ham10000/
 ```
-On Colab, just open `notebooks/01_eda.ipynb` with a GPU runtime and run all cells.
+On Colab, `notebooks/14_run_all.ipynb` runs the whole pipeline; each notebook 01-13 also runs on its own with a GPU runtime.
 
 ## Reproduce the final test numbers (one command)
 ```bash
@@ -54,7 +54,7 @@ git clone https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with
 cd Skin-lesion-classification-with-neural-networks-HAM10000-
 bash reproduce.sh
 ```
-It installs the pinned packages, downloads HAM10000, downloads the three final models
+It installs the pinned packages (on Colab it keeps the preinstalled ones), downloads HAM10000, downloads the three final models
 (seeds 42, 7, 123) from the [models release](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/releases/tag/models),
 and evaluates them and both baselines once on the test set. Results go to
 `experiments/test_results.json` and `report/figures/`. No training is needed.
@@ -94,16 +94,16 @@ python -m app.app
 ## Layout
 `configs/` one YAML per experiment · `data/` download script · `notebooks/` EDA, results, ablations, final model, test evaluation ·
 `src/` data, models, train, evaluate, predict · `experiments/` run log · `models/` saved model ·
-`app/` demo · `report/` PDF and slides
+`app/` demo · `report/` report (HTML + PDF) and slides (PowerPoint + PDF)
 
 ## Bonus
 
 | Bonus item (spec) | What we did | Command / file | Evidence |
 |---|---|---|---|
-| Deployed public demo | web studio (prediction, Grad-CAM, metrics) as a Docker app on Hugging Face Spaces | `deploy/push_to_hf_space.py`, notebook 13 | Space link: ___ |
+| Web demo | web studio (prediction, Grad-CAM, metrics) as a FastAPI + Docker app; Gradio demo with a public Colab link | `python -m app.web`, `python -m app.app --share`, notebooks 09 and 13 | runs locally and on Colab (no permanent Space) |
 | Unit tests with CI | pytest on synthetic data (upload checks, no-fake-prediction rule, split leakage, all 3 architectures, Grad-CAM, second-dataset labels) on every push / PR | `tests/`, `.github/workflows/ci.yml` | [Actions](https://github.com/NeuralNetworkAIE231/Skin-lesion-classification-with-neural-networks-HAM10000-/actions) |
 | Second dataset (generalization) | final model, trained on HAM10000 only, evaluated without retraining on the ISIC 2019 test set | `python -m src.generalization`, notebook 10 | `experiments/generalization_isic2019_test.json` |
 | Model size / speed optimization | TFLite dynamic-range quantization, size + latency + accuracy measured on the validation set | `python -m src.optimize`, notebook 11 | `experiments/optimization.json` |
 
 Start the web studio locally with `python -m app.web` (the Gradio demo `app/app.py` still works).
-Step-by-step instructions: [BONUS_GUIDE.md](BONUS_GUIDE.md).
+Details and measured numbers: [BONUS.md](BONUS.md).

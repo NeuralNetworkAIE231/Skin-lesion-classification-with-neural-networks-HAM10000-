@@ -41,7 +41,7 @@ def full_report(y_true, proba, classes):
 def worst_errors(df, proba, classes, n=20):
     """The n wrong predictions the model was MOST confident about (for spec 3.6 error analysis).
 
-    TODO: look at each image and add a `failure_category` column by hand
+    The `failure_category` column of experiments/error_analysis_test.csv was then filled by hand
     (similar classes, poor image quality, rare class, label noise, unusual pattern).
     """
     y_true = df["label"].to_numpy()

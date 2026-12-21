@@ -28,7 +28,7 @@ def build_baseline(name, cfg):
         weight = "balanced" if cfg["data"]["class_weights"] else None
         return make_pipeline(StandardScaler(),
                              LogisticRegression(max_iter=1000, C=0.01, class_weight=weight,
-                                                random_state=seed))  # GUESS: C=0.01, tune on val
+                                                random_state=seed))  # C=0.01 (strong regularization)
     raise ValueError(f"unknown baseline: {name}")
 
 
