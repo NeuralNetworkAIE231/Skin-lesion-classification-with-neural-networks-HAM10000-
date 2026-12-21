@@ -9,7 +9,7 @@ What it does, in order:
 Hugging Face then builds the Docker image (about 5-10 minutes) and the app is live at
 https://huggingface.co/spaces/<your-username>/<space-name>.
 
-Usage (from the project root, e.g. in notebooks/11_deploy_hf_space.ipynb):
+Usage (from the project root, e.g. in notebooks/13_deploy_hf_space.ipynb):
     HF_TOKEN=hf_xxx python deploy/push_to_hf_space.py --space dermavision-ai
     python deploy/push_to_hf_space.py --space dermavision-ai --model final_seed42
 Run it again after any change: it uploads the new files and Hugging Face rebuilds.

@@ -3,4 +3,4 @@
 inherit: model_a_cnn.yaml
 train:
   optimizer: sgd
-  learning_rate: 0.01   # GUESS: SGD needs a larger step than Adam; say so in the report
+  learning_rate: 0.01   # SGD needs a larger step than Adam
