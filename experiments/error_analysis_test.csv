@@ -1,26 +1,26 @@
 image_id,lesion_id,dx,path,pred,confidence,p_true_class,top3,failure_category
-ISIC_0030953,HAM_0005924,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0030953.jpg,df,0.995,0.004,"df 0.99, akiec 0.00, bkl 0.00",
-ISIC_0032214,HAM_0007454,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032214.jpg,bcc,0.99,0.004,"bcc 0.99, nv 0.01, mel 0.00",
-ISIC_0026283,HAM_0003654,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026283.jpg,df,0.987,0.011,"df 0.99, nv 0.01, bkl 0.00",
-ISIC_0025804,HAM_0001443,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025804.jpg,nv,0.983,0.004,"nv 0.98, mel 0.01, bkl 0.00",
-ISIC_0033154,HAM_0005336,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033154.jpg,nv,0.979,0.021,"nv 0.98, mel 0.02, bkl 0.00",
-ISIC_0028098,HAM_0002541,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028098.jpg,bkl,0.974,0.001,"bkl 0.97, mel 0.03, nv 0.00",
-ISIC_0024748,HAM_0003420,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0024748.jpg,nv,0.962,0.01,"nv 0.96, mel 0.03, bkl 0.01",
-ISIC_0028174,HAM_0005755,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028174.jpg,bcc,0.956,0.004,"bcc 0.96, akiec 0.03, df 0.01",
-ISIC_0032325,HAM_0002184,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032325.jpg,nv,0.953,0.043,"nv 0.95, bkl 0.04, mel 0.00",
-ISIC_0025358,HAM_0004398,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025358.jpg,df,0.945,0.03,"df 0.95, akiec 0.03, bkl 0.01",
-ISIC_0027638,HAM_0004527,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027638.jpg,df,0.941,0.055,"df 0.94, nv 0.05, bkl 0.00",
-ISIC_0033192,HAM_0005336,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033192.jpg,nv,0.938,0.062,"nv 0.94, mel 0.06, bkl 0.00",
-ISIC_0030768,HAM_0002127,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0030768.jpg,nv,0.932,0.043,"nv 0.93, bkl 0.04, mel 0.02",
-ISIC_0027361,HAM_0001160,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027361.jpg,bkl,0.929,0.02,"bkl 0.93, mel 0.05, nv 0.02",
-ISIC_0032035,HAM_0002228,nv,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032035.jpg,mel,0.925,0.068,"mel 0.93, nv 0.07, bkl 0.01",
-ISIC_0033705,HAM_0001576,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033705.jpg,bkl,0.919,0.016,"bkl 0.92, mel 0.06, akiec 0.02",
-ISIC_0025125,HAM_0006338,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025125.jpg,df,0.916,0.074,"df 0.92, nv 0.07, bkl 0.01",
-ISIC_0028760,HAM_0006088,mel,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028760.jpg,nv,0.909,0.054,"nv 0.91, mel 0.05, bkl 0.04",
-ISIC_0026941,HAM_0003715,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026941.jpg,nv,0.907,0.033,"nv 0.91, mel 0.05, bkl 0.03",
-ISIC_0032722,HAM_0005368,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032722.jpg,nv,0.905,0.07,"nv 0.90, mel 0.07, bkl 0.02",
-ISIC_0026131,HAM_0006171,mel,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026131.jpg,bkl,0.887,0.096,"bkl 0.89, mel 0.10, nv 0.01",
-ISIC_0027954,HAM_0002034,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027954.jpg,nv,0.883,0.039,"nv 0.88, mel 0.04, bkl 0.04",
-ISIC_0033074,HAM_0005368,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033074.jpg,nv,0.877,0.067,"nv 0.88, mel 0.07, bkl 0.05",
-ISIC_0026198,HAM_0004729,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026198.jpg,df,0.875,0.122,"df 0.87, nv 0.12, bkl 0.00",
-ISIC_0033664,HAM_0007444,nv,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033664.jpg,mel,0.874,0.123,"mel 0.87, nv 0.12, bkl 0.00",
+ISIC_0030953,HAM_0005924,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0030953.jpg,df,0.995,0.004,"df 0.99, akiec 0.00, bkl 0.00",poor image quality
+ISIC_0032214,HAM_0007454,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032214.jpg,bcc,0.99,0.004,"bcc 0.99, nv 0.01, mel 0.00",poor image quality
+ISIC_0026283,HAM_0003654,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026283.jpg,df,0.987,0.011,"df 0.99, nv 0.01, bkl 0.00",similar classes
+ISIC_0025804,HAM_0001443,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025804.jpg,nv,0.983,0.004,"nv 0.98, mel 0.01, bkl 0.00",similar classes
+ISIC_0033154,HAM_0005336,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033154.jpg,nv,0.979,0.021,"nv 0.98, mel 0.02, bkl 0.00",similar classes
+ISIC_0028098,HAM_0002541,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028098.jpg,bkl,0.974,0.001,"bkl 0.97, mel 0.03, nv 0.00",poor image quality
+ISIC_0024748,HAM_0003420,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0024748.jpg,nv,0.962,0.01,"nv 0.96, mel 0.03, bkl 0.01",similar classes
+ISIC_0028174,HAM_0005755,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028174.jpg,bcc,0.956,0.004,"bcc 0.96, akiec 0.03, df 0.01",unusual pattern
+ISIC_0032325,HAM_0002184,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032325.jpg,nv,0.953,0.043,"nv 0.95, bkl 0.04, mel 0.00",poor image quality
+ISIC_0025358,HAM_0004398,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025358.jpg,df,0.945,0.03,"df 0.95, akiec 0.03, bkl 0.01",rare class
+ISIC_0027638,HAM_0004527,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027638.jpg,df,0.941,0.055,"df 0.94, nv 0.05, bkl 0.00",poor image quality
+ISIC_0033192,HAM_0005336,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033192.jpg,nv,0.938,0.062,"nv 0.94, mel 0.06, bkl 0.00",similar classes
+ISIC_0030768,HAM_0002127,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0030768.jpg,nv,0.932,0.043,"nv 0.93, bkl 0.04, mel 0.02",poor image quality
+ISIC_0027361,HAM_0001160,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027361.jpg,bkl,0.929,0.02,"bkl 0.93, mel 0.05, nv 0.02",poor image quality
+ISIC_0032035,HAM_0002228,nv,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032035.jpg,mel,0.925,0.068,"mel 0.93, nv 0.07, bkl 0.01",similar classes
+ISIC_0033705,HAM_0001576,akiec,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033705.jpg,bkl,0.919,0.016,"bkl 0.92, mel 0.06, akiec 0.02",unusual pattern
+ISIC_0025125,HAM_0006338,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0025125.jpg,df,0.916,0.074,"df 0.92, nv 0.07, bkl 0.01",similar classes
+ISIC_0028760,HAM_0006088,mel,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0028760.jpg,nv,0.909,0.054,"nv 0.91, mel 0.05, bkl 0.04",similar classes
+ISIC_0026941,HAM_0003715,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026941.jpg,nv,0.907,0.033,"nv 0.91, mel 0.05, bkl 0.03",similar classes
+ISIC_0032722,HAM_0005368,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0032722.jpg,nv,0.905,0.07,"nv 0.90, mel 0.07, bkl 0.02",similar classes
+ISIC_0026131,HAM_0006171,mel,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026131.jpg,bkl,0.887,0.096,"bkl 0.89, mel 0.10, nv 0.01",similar classes
+ISIC_0027954,HAM_0002034,bkl,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0027954.jpg,nv,0.883,0.039,"nv 0.88, mel 0.04, bkl 0.04",similar classes
+ISIC_0033074,HAM_0005368,mel,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033074.jpg,nv,0.877,0.067,"nv 0.88, mel 0.07, bkl 0.05",similar classes
+ISIC_0026198,HAM_0004729,nv,/content/project/data/raw/ham10000/HAM10000_images_part_1/ISIC_0026198.jpg,df,0.875,0.122,"df 0.87, nv 0.12, bkl 0.00",similar classes
+ISIC_0033664,HAM_0007444,nv,/content/project/data/raw/ham10000/HAM10000_images_part_2/ISIC_0033664.jpg,mel,0.874,0.123,"mel 0.87, nv 0.12, bkl 0.00",similar classes
